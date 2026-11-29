@@ -383,7 +383,7 @@ services:
   # f1-update and f1-install (seen 2026-11-04). So http2 is pinned and the firewall allows tcp/7844 only.
   cloudflared:
     <<: *hardening
-    image: cloudflare/cloudflared:2026.11.0@sha256:b94b96edf2c9c4360f8879c8580cfaa99077f19c849ec595ca2f711b27d4f344
+    image: cloudflare/cloudflared:2026.11.1@sha256:e613aadbc2d9511785d2e67a86b0c8ac18dd63a3f9af0d06faf04cbfdcb35f2d
     entrypoint: [cloudflared, --no-autoupdate]
     command:
       - tunnel
