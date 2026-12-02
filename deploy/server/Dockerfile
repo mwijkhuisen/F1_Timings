@@ -31,7 +31,7 @@ RUN pnpm install --frozen-lockfile \
 # Layout: node runs /app/apps/server/dist/main.js; migrate.ts resolves
 # ../../../../db/migrations from dist/db/migrate.js to /app/db/migrations; the
 # dbmate binary is on the distroless PATH (/usr/local/bin is in it).
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1d736cf8b5716c07a245301f92717143215d248fd55771ee1936ef4b3302e531
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:a84242e747fbb5aaaa0180c273b6f7130ca34b3300082192ef58eea96089eb3c
 WORKDIR /app
 COPY --from=build /out /app
 COPY --from=build --chmod=0755 /tmp/dbmate /usr/local/bin/dbmate
