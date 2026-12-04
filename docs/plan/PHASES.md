@@ -18,6 +18,7 @@ Status: approved by the owner (2026-10-25). It builds on `ARCHITECTURE.md` (cite
 | After P7a | **P7b**, **P7c** | Telemetry (owner, 2026-11-15): the stored laps, the route and the per-lap figures (P7b: the VM backfill of recordings first; only its 2018-on backfill waits for P3e), then the traces on Compare (P7c) |
 | After the #123 plan PR | **P8** | Championship standings (owner, 2026-11-15), 2023 on; next to P4–P6 |
 | After the #201 plan PR | **P8b** | The season standings page and final caching (#201, #214) |
+| After the #118 plan PR | **P9a–P9c** | Pages across sessions (owner, 2026-12-04, #118): search, circuit history, a driver's season |
 
 Remaining 2026 weekends (OpenF1 schedule): Austin (race 25 Oct) · Mexico City 30 Oct–1 Nov · São Paulo 6–8 Nov · Las Vegas 20–22 Nov · Lusail 27–29 Nov · Yas Marina 4–6 Dec.
 
@@ -29,7 +30,7 @@ Remaining 2026 weekends (OpenF1 schedule): Austin (race 25 Oct) · Mexico City 3
   - **[weekend]** needs a real F1 session.
   - **[owner]** is a manual owner action or judgement.
 - **Per phase:** one issue with the goal, scope, deliverables and acceptance criteria copied from this file. Branch `claude/p<N><x>-<slug>`, conventional commits, and a PR with an evidence checklist (each criterion → test or command output). Agents never merge. The owner merges with a merge commit once `ci` and `security` are green (branch protection on `main` requires both; owner, 2026-10-25).
-- **Reviews:** a fresh-session `/code-review` before merging P1b, P1c, P2b, P2c, P2d, P4e, P5a, P5b, P5c, P6a, P6b, P7a, P7b, P7c and P8 (P8: a migration, two endpoints, a route and a spoiler rule; owner, 2026-11-15, #123). A security review for anything touching secrets, the firewall, Access, the token or the compose hardening (P0 CI, P1f, P2c), for P5c (a new outbound host in the `ingest` daemon and third-party map data in the page), for P6a (a new outbound path in the recorder, a file-serving route and a CSP change), and for P6b (a new container, C++ parsing third-party MP3 files, a host download script and a new route), for P3f (a new outbound host, `fia.com`, and a parser for third-party PDF files), for P7a (a decoder for untrusted compressed input in the `api` and a change to the playback stream) and for P7b (a route over a large table, and untrusted inflate in a job) (owner, 2026-11-15, #122; the P7 sentence of 2026-11-10 is replaced). A fresh-session `/code-review` also before merging P3b, P3c, P3e and P3f. For the web-only P4 phases a Sonnet security review is recommended where more feed or URL text is parsed or rendered (P4d, P4e, P4f), and optional elsewhere unless the CSP or the build config changes. For P7c a Sonnet security review is recommended (owner, 2026-11-15, #122): it renders numbers from the API only. For P8 a Sonnet security review is recommended (owner, 2026-11-15, #123): a new route under the same Access and fixed errors, and two new paths on an existing host.
+- **Reviews:** a fresh-session `/code-review` before merging P1b, P1c, P2b, P2c, P2d, P4e, P5a, P5b, P5c, P6a, P6b, P7a, P7b, P7c, P8, P9a, P9b and P9c (P8: a migration, two endpoints, a route and a spoiler rule; owner, 2026-11-15, #123; P9a, P9b, P9c: new routes and a spoiler rule; owner, 2026-12-04, #118). A security review for anything touching secrets, the firewall, Access, the token or the compose hardening (P0 CI, P1f, P2c), for P5c (a new outbound host in the `ingest` daemon and third-party map data in the page), for P6a (a new outbound path in the recorder, a file-serving route and a CSP change), and for P6b (a new container, C++ parsing third-party MP3 files, a host download script and a new route), for P3f (a new outbound host, `fia.com`, and a parser for third-party PDF files), for P7a (a decoder for untrusted compressed input in the `api` and a change to the playback stream) and for P7b (a route over a large table, and untrusted inflate in a job) (owner, 2026-11-15, #122; the P7 sentence of 2026-11-10 is replaced). A fresh-session `/code-review` also before merging P3b, P3c, P3e and P3f. For the web-only P4 phases a Sonnet security review is recommended where more feed or URL text is parsed or rendered (P4d, P4e, P4f), and optional elsewhere unless the CSP or the build config changes. For P7c a Sonnet security review is recommended (owner, 2026-11-15, #122): it renders numbers from the API only. For P8 a Sonnet security review is recommended (owner, 2026-11-15, #123): a new route under the same Access and fixed errors, and two new paths on an existing host.
 - **Models and effort** (owner, 2026-10-25; each phase issue has its own table):
   - Build: Opus 5.5 at `xhigh` (`high` for UI and well-specified phases, `max` for P2b's lap reconstruction). Sonnet 5.5 at `high` for small phases (P2f, P3d).
   - Code review: a fresh session with a different model from the build. Sonnet 5.5 at `xhigh` for required reviews and `high`/`medium` otherwise; Opus 5.5 when Sonnet built.
@@ -943,6 +944,69 @@ Remaining 2026 weekends (OpenF1 schedule): Austin (race 25 Oct) · Mexico City 3
   - [owner] after the release, in the browser's DevTools (the api refuses a curl without an Access JWT): 2025's finale standings and a gridless final session's rain answer carry `max-age=86400`; 2026's latest race's standings `no-store`.
   - [owner] on the phone at 390 px and on the desktop, in light and dark: 2025 shows the final standings without the caption; 2026 the current standings, after Las Vegas or Lusail; 2022 the empty text; the header link works from a session page and from the player.
 - **Models:** build on Opus 5.5 at `high`; code review on Sonnet 5.5 at `high` (recommended); no security review (no new route or input; only the cache headers of two existing routes change); GitHub chores on Haiku 5.5 at `low`. Branch `claude/p8b-standings-page`; the PR says "Closes #214, Refs #201".
+
+### P9: Across sessions (owner, 2026-12-04; the plan of #118)
+
+- **Goal:** three pages that span sessions: a search over every session, a circuit's history and a driver's season, built as P9a, P9b and P9c (in that order: P9b uses P9a's index, P9c uses P9b's gate), with one spoiler cut for the pages that show results.
+- **Decisions** (owner, 2026-12-04, #118):
+  - X1 one cut for every page that spans sessions: the newest non-cancelled meeting with a started session, and anything later, is hidden behind one "Show <meeting>" button, for that page view only, the same on every device; the circuit page uses it too (not "the whole current season").
+  - X2 one new route `GET /api/v1/sessions` (names only, `no-store`), fetched once when the search first opens, not ~77 `/seasons/:year` calls.
+  - X3 the circuit history runs from 1950 through a hand-written alias table; any other name maps to itself; pre-2018 columns without data show '—'.
+  - X4 search ships without a `/` key; #116 adds it with its WCAG 2.1.4 setting, so #118 no longer depends on #116.
+- **Defaults** (taken without an owner question; the plan PR lists them so the owner can overrule):
+  - Y1 three phases, P9a to P9c (precedent P7a–c), not one branch `claude/cross-session`.
+  - Y2 the gate runs in the web: the routes send every row, the page hides by the cut and sums the teammate counts from the shown rows only, so the reveal needs no refetch.
+  - Y3 search targets are the season page's own (`sessionState`): a recorded session links its replay, a live one `/live`, else its Laps; a "Replay" tag where it links a replay.
+  - Y4 the driver key is the slug of `driver.full_name` (numbers change, acronyms collide); route `/:year/drivers/:driver`.
+  - Y5 teammate counts cover Qualifying and Race sessions only; Qualifying by the highest phase both set a time in, else the better position, else not counted; Race by position when both are classified, a DNF/DNS/DSQ of either counted apart, never a win.
+  - Y6 entry links, names only: the circuit name on the season page's meeting card and the session head; driver names on the Result tab and the standings page; teammates on a driver's page; the driver's page links `/<year>/standings`.
+  - Y7 all three new routes are `no-store`; the service worker's regex is unchanged, so none is stored offline.
+  - Y8 a "Go to" button in the header opens a popover holding the combobox, so the header does not grow on a phone; at most 50 options, newest first, with a "Keep typing: n more" line.
+- **Scope out (all three):** points (P8 owns them), offline for these pages, the `/` key (#116).
+- **Docs:** A§10 (three routes, `no-store`, the service worker's list) and A§13 (routes, titles, the header's "Go to", Pages across sessions, Search, Circuit page, A driver's season, Shared code).
+
+### P9a: Session search (owner, 2026-12-04; #118)
+
+- **Goal:** find any session by name from any page, without a result in the list.
+- **Decisions:** X2, X4, Y3, Y8 above.
+- **Scope in:** the `SessionIndex` contract and `GET /sessions`; `views/Search.tsx` and its header button; the `api.ts` hook (enabled on first open).
+- **Scope out:** points, offline, the `/` key.
+- **Acceptance:**
+  - [CI] `api.int.test.ts`: `/sessions` parses against the strict contract on a synthetic two-season database, excludes cancelled sessions and meetings, is `no-store`, and carries no result field.
+  - [CI] component tests (happy-dom): the filter (case, accents, multi-word, year), the replay-first target, the combobox roles and keys (↓/↑/Enter, `aria-activedescendant`), 44 px options, the 50 cap, no time, position or gap in the list.
+  - [CI] `pnpm check` is green, and A§10 and A§13 are amended wherever the build differs from the plan.
+  - [owner] after the release on the phone at 390 px: "monza 2019" finds the race, and a recorded session opens its replay.
+- **Models:** build on Opus 5.5 at `high`; code review on Sonnet 5.5 at `xhigh` (required: a new route); security review on Sonnet 5.5 at `high` (recommended); GitHub chores on Haiku 5.5 at `low`. Branch `claude/p9a-session-search`.
+
+### P9b: Circuit history (owner, 2026-12-04; #118)
+
+- **Goal:** one page per circuit with every year's pole, winner, fastest lap, best sectors, track periods and track temperature, behind the shared spoiler cut.
+- **Decisions:** X1, X3 above.
+- **Scope in:** `circuit-ids.ts` and the moves (`slug`, `isValid`/`bestOf`, `trackPeriods`); the `Circuit` contract and `GET /circuits/:id`; `spoilerCut` and the cut's reveal; `views/Circuit.tsx`, the route and title, the two entry links.
+- **Scope out:** points, offline, the `/` key.
+- **Acceptance:**
+  - [CI] unit: `circuitId` on every alias, accents and an unknown name; `spoilerCut` during a weekend, between weekends, on 1 January before any session, with a cancelled meeting, and on an empty index.
+  - [CI] `api.int.test.ts` on synthetic seasons in all three sources: the merged circuit across names, 400/404, `no-store`, the nulls.
+  - [CI] component tests: a hidden meeting renders no result until its button, a failed `/sessions` renders none, the fixed line, no sideways scroll at 360/390 px.
+  - [box] the owner prints the VM's names (`select circuit_short_name, min(year), max(year) from meeting group by 1 order by 1;`, read-only) and the PR shows every 2018+ circuit with an older twin aliased.
+  - [U] which Jolpica years have a Qualifying classification.
+  - [CI] `pnpm check` is green, and the docs are amended wherever the build differs from the plan.
+  - [owner] Monza and Melbourne on the phone.
+- **Models:** build on Opus 5.5 at `high`; code review on Sonnet 5.5 at `xhigh` (required: a route and the spoiler rule); security review on Sonnet 5.5 at `high` (recommended: a path parameter); GitHub chores on Haiku 5.5 at `low`. Branch `claude/p9b-circuit-history`.
+
+### P9c: A driver's season (owner, 2026-12-04; #118)
+
+- **Goal:** one page per driver and year with the teammate counts and a row per session, behind the same cut.
+- **Decisions:** X1, Y2, Y4, Y5, Y6 above.
+- **Scope in:** the `statusOf` move; the `DriverSeason` contract and `GET /seasons/:year/drivers/:driver`; the counts (Y5) in the web; `views/Driver.tsx`, the route and title, the entry links (Y6).
+- **Scope out:** points, offline, the `/` key.
+- **Acceptance:**
+  - [CI] unit: the counts (the highest common phase, the position fallback, DNFs apart, sprints not counted, a mid-season teammate swap gives two teammates).
+  - [CI] `api.int.test.ts`: two numbers in one season merge under one slug, teammates per session, 400/404, `no-store`.
+  - [CI] component tests: a hidden session renders no result and moves no count until revealed; the links are names.
+  - [CI] `pnpm check` is green, and the docs are amended wherever the build differs from the plan.
+  - [owner] a 2025 driver with a mid-season team change on the phone.
+- **Models:** as P9b. Branch `claude/p9c-driver-season`.
 
 ## 4. Owner actions
 
