@@ -21,6 +21,8 @@ export async function createTestDb(): Promise<TestDb> {
   await maintenance.connect();
   try {
     await maintenance.query(`CREATE DATABASE ${name}`);
+    // Its sessions run in UTC, as in CI and on the VM, whatever the cluster's TimeZone (#82).
+    await maintenance.query(`ALTER DATABASE ${name} SET timezone TO 'UTC'`);
   } finally {
     await maintenance.end();
   }
