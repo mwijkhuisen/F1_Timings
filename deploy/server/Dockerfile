@@ -3,7 +3,7 @@
 # digest. Build context: the repository root, through the allowlist in
 # /.dockerignore:
 #   docker build -f deploy/server/Dockerfile --build-arg F1_REVISION=<sha> .
-FROM node:26.13.1-trixie-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS build
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 # The `migrate` role runs the dbmate release binary, checked against its pinned
 # sha256 (the same pin as .github/workflows/ci.yml).
 ARG DBMATE_VERSION=2.36.0
@@ -31,7 +31,7 @@ RUN pnpm install --frozen-lockfile \
 # Layout: node runs /app/apps/server/dist/main.js; migrate.ts resolves
 # ../../../../db/migrations from dist/db/migrate.js to /app/db/migrations; the
 # dbmate binary is on the distroless PATH (/usr/local/bin is in it).
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:a84242e747fbb5aaaa0180c273b6f7130ca34b3300082192ef58eea96089eb3c
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:98f3e55809fbef854a14bbcfc7a83e70906ff818643b60ff1c997a1c9ff49ac9
 WORKDIR /app
 COPY --from=build /out /app
 COPY --from=build --chmod=0755 /tmp/dbmate /usr/local/bin/dbmate
